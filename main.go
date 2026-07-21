@@ -43,7 +43,7 @@ func main() {
 	mux.HandleFunc("GET /menu/{id}", getMenu)
 	mux.HandleFunc("POST /menu", createMenu)
 	mux.HandleFunc("DELETE /menu/{id}", deleteMenu)
-	http.ListenAndServe(":8080", mux)
+	http.ListenAndServe(":8080", withCORS(mux))
 }
 
 func getMenu(w http.ResponseWriter, r *http.Request) {
@@ -110,4 +110,18 @@ func deleteMenu(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	writeError(w, http.StatusNotFound, "MENU_NOT_FOUND", "ไม่พบเมนูหมายเลขนี้")
+}
+
+func withCORS(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "http://localhost:5173")
+		w.Header().Set("Access-Control-Allow-Methods",
+			"GET, POST, PUT, PATCH, DELETE, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
